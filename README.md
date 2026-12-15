@@ -2,7 +2,15 @@
 
 Rust WASM migration of **[LNbits ChaosPad](https://github.com/lnbits/chaospad/tree/c3d07f4b1bcec28f0e263f88fce5628e2dfabe51)** by Ben Arc. The [original license](LICENSE) names Alan Bits and specifies DBAD 1.1. The source manifest says MIT. The original license file and third-party notices are preserved here.
 
-**Local preview, blocked for unmodified binary clients.** Use LNbits [dev e3a66e8035a8708cae1614312dadfe57cd26d21e](https://github.com/lnbits/lnbits/tree/e3a66e8035a8708cae1614312dadfe57cd26d21e). Its project version is 1.7.1, the numeric value in the manifest. Released v1.7.1 lacks atomic storage transactions. See [protocol evidence](PROTOCOL.md) before considering a release.
+**Unreleased development build.** Use LNbits [dev e3a66e8035a8708cae1614312dadfe57cd26d21e](https://github.com/lnbits/lnbits/tree/e3a66e8035a8708cae1614312dadfe57cd26d21e). Its project version is 1.7.1, the numeric value in the manifest. Released v1.7.1 lacks atomic storage transactions.
+
+## Missing features
+
+**Unmodified ChaosPad clients cannot connect to LivePad.** The pinned WASM host rejects raw Yjs snapshot uploads before they reach the extension. It also cannot deliver the original binary WebSocket frames for edits, heartbeats or teleprompter controls.
+
+Use the bundled browser editor for collaborative editing, saved snapshots, reconnects and shared playback. These workflows passed two-client browser tests. Custom clients can follow the [LivePad protocol](PROTOCOL.md) and [adapter](dev/codec.js) to send base64 Yjs updates and room commands in JSON. WebSocket notifications signal when to fetch the latest state.
+
+Each room supports ten simultaneous editors. Scripts are limited to 20,000 UTF-16 code units and 192 KiB of Yjs state including edit history. A heavily edited script can reach the byte limit first.
 
 ## Share a script
 
@@ -54,4 +62,4 @@ The integration suite binds loopback port 18131 by default. Change it with LIVEP
 
 ## Release gate
 
-Keep the migration local until the binary client issue is resolved and protocol tests target the agreed compatible behavior. Review installation, original comparisons, test reports and main CI. Only after all gates pass, tag the exact verified commit v0.1.0 once. The tag workflow verifies dist/livepad-0.1.0.zip and SHA256SUMS, passes that same tested archive to the release job, and publishes with RELEASE.md. Download both files anonymously and compare checksums. Registry publication requires a verified compatible numbered core release.
+Release requires verified compatibility with the original binary clients. Review installation, original comparisons, test reports and main CI. Only after all gates pass, tag the exact verified commit v0.1.0 once. The tag workflow verifies dist/livepad-0.1.0.zip and SHA256SUMS, passes that same tested archive to the release job, and publishes with RELEASE.md. Download both files anonymously and compare checksums. Registry publication requires a verified compatible numbered core release.
