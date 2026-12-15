@@ -154,3 +154,27 @@ fn twenty_distinct_slots_per_pad() {
     assert_eq!(room::key("pad_a", 1), room::key("pad_a", 21));
     assert!(!slots.contains(&room::key("pad_b", 1)));
 }
+
+#[test]
+fn reject_hidden_keys_and_rich_text() {
+    use yrs::{Map, types::Attrs};
+    for doc in [Doc::with_client_id(1), Doc::with_client_id(2)] {
+        if doc.client_id() == yrs::ClientID::new(1) {
+            let map = doc.get_or_insert_map("content");
+            map.insert(&mut doc.transact_mut(), "hidden", "other");
+        } else {
+            let text = doc.get_or_insert_text("content");
+            text.insert_with_attributes(
+                &mut doc.transact_mut(),
+                0,
+                "test",
+                Attrs::from([("b".into(), true.into())]),
+            );
+        }
+        let encoded = STANDARD.encode(
+            doc.transact()
+                .encode_state_as_update_v1(&StateVector::default()),
+        );
+        assert!(document::merge("", &encoded).is_err());
+    }
+}

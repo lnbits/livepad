@@ -27,8 +27,8 @@ struct Snapshot {
 
 pub fn pads(input: Value) -> Result {
     let mut filters = json!({});
-    for field in ["created_at", "updated_at"] {
-        if let Some(raw) = input[field].as_str() {
+    for (field, key) in [("created_at", "createdAt"), ("updated_at", "updatedAt")] {
+        if let Some(raw) = input[key].as_str() {
             let ts = DateTime::parse_from_rfc3339(raw)
                 .map_err(|_| "Invalid datetime.")?
                 .timestamp();

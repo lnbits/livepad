@@ -1,8 +1,8 @@
 use crate::Result;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use yrs::{
-    ClientID, Doc, GetString, OffsetKind, Options, ReadTxn, StateVector, Text, Transact, Update,
-    updates::decoder::Decode,
+    Any, ClientID, Doc, GetString, Map, OffsetKind, Options, Out, ReadTxn, StateVector, Text,
+    Transact, Update, updates::decoder::Decode,
 };
 
 pub const MAX_CHARS: usize = 20_000;
@@ -43,7 +43,13 @@ pub fn merge(previous: &str, next: &str) -> Result<String> {
     if length > MAX_CHARS {
         return Err(OVERSIZE);
     }
-    if tx.root_refs().any(|(name, _)| name != "content") || content.len(&tx) as usize != length {
+    if tx.root_refs().any(|(name, _)| name != "content")
+        || content.len(&tx) as usize != length
+        || tx.get_map("content").is_some_and(|map| map.len(&tx) > 0)
+        || content.diff(&tx, |_| ()).iter().any(|part| {
+            part.attributes.is_some() || !matches!(part.insert, Out::Any(Any::String(_)))
+        })
+    {
         return Err("Use a plain Y.Text named content.");
     }
     let encoded = STANDARD.encode(tx.encode_state_as_update_v1(&StateVector::default()));
