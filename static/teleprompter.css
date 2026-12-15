@@ -1,0 +1,155 @@
+.teleprompter-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #000;
+  color: #fff;
+}
+
+.teleprompter-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: max(16px, env(safe-area-inset-top)) 20px 12px;
+  border-bottom: 1px solid #333;
+}
+
+.teleprompter-status {
+  color: #bbb;
+  font-size: 13px;
+}
+
+.teleprompter-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  overflow-anchor: none;
+}
+
+.teleprompter-script {
+  position: relative;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24vh 24px 80vh;
+  font-family: Arial, sans-serif;
+  font-size: clamp(30px, 5vw, 56px);
+  font-weight: 500;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.teleprompter-viewport--horizontal {
+  transform: scaleX(-1);
+}
+
+.teleprompter-viewport--vertical {
+  transform: scaleY(-1);
+}
+
+.teleprompter-controls {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 16px max(12px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  border-top: 1px solid #333;
+}
+
+.teleprompter-controls .q-btn {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 12px;
+}
+
+.teleprompter-controls > span {
+  flex-shrink: 0;
+}
+
+.teleprompter-controls .q-btn__content {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.teleprompter-speed {
+  min-width: 65px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.teleprompter-controls--compact {
+  gap: 6px;
+}
+
+.teleprompter-controls--compact .q-btn {
+  padding: 4px 8px;
+}
+
+/* Keep accessible button names while showing just the icons in a tight row. */
+.teleprompter-controls--compact .q-btn__content > .block {
+  display: none !important;
+}
+
+.teleprompter-controls--compact .q-btn .on-left {
+  margin-right: 0;
+}
+
+@media (orientation: portrait) {
+  .teleprompter-screen--mobile .teleprompter-controls {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .teleprompter-controls--compact {
+    gap: 2px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  .teleprompter-controls--compact .q-btn {
+    min-width: 36px;
+    padding: 4px;
+  }
+
+  .teleprompter-controls--compact .q-btn-dropdown__arrow {
+    display: none;
+  }
+
+  .teleprompter-controls--compact .teleprompter-speed {
+    min-width: 48px;
+    font-size: 12px;
+  }
+}
+
+/* Overlay mobile controls so hiding them does not move the reading position. */
+.teleprompter-screen--mobile .teleprompter-heading,
+.teleprompter-screen--mobile .teleprompter-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  background: rgba(0, 0, 0, 0.94);
+  transition: opacity 0.15s;
+}
+
+.teleprompter-screen--mobile .teleprompter-heading {
+  top: 0;
+}
+
+.teleprompter-screen--mobile .teleprompter-controls {
+  bottom: 0;
+}
+
+.teleprompter-screen--controls-hidden .teleprompter-heading,
+.teleprompter-screen--controls-hidden .teleprompter-controls {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}

@@ -1,0 +1,97 @@
+body {
+  background: transparent !important;
+}
+#livepad.admin {
+  padding: 24px;
+}
+.lnbits__dialog-card {
+  overflow-wrap: anywhere;
+}
+canvas {
+  max-width: 100%;
+  height: auto !important;
+}
+.body--light #livepad.admin .q-card {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+}
+@media (max-width: 599px) {
+  #livepad.admin {
+    padding: 24px 16px;
+  }
+}
+
+/* The desktop navigation occupies 230 pixels outside the frame. */
+@media (min-width: 1210px) and (max-width: 1439px) {
+  #livepad.admin .col-md-8.col-lg-7 {
+    width: 58.333333%;
+  }
+  #livepad.admin .col-md-4.col-lg-5 {
+    width: 41.666667%;
+  }
+}
+
+.q-header,
+.q-footer {
+  display: none;
+}
+
+.pad-card {
+  display: flex;
+  flex-direction: column;
+}
+.pad-card .q-card__section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.pad-wrapper {
+  position: relative;
+  height: 100%;
+}
+
+.pad-textarea {
+  width: 100%;
+  height: 100%;
+  background: #f3efe6;
+  color: #3a3a36;
+  border: 1px solid #d7cfbf;
+  border-radius: 8px;
+  padding: 14px 16px 100px;
+  line-height: 1.55;
+  font-size: 16px;
+  resize: none;
+}
+.pad-textarea:focus {
+  border-color: #b79a6a;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(183, 154, 106, 0.15);
+}
+
+.pad-meta {
+  position: absolute;
+  bottom: 8px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  left: 12px;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+.no-pointer {
+  pointer-events: none;
+  user-select: none;
+}
+
+.char-counter {
+  color: #6b6b6b;
+}
+
+.save-status.saved {
+  color: #2e7d32;
+}
+.save-status.unsaved {
+  color: #d08900;
+}

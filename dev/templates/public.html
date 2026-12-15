@@ -1,0 +1,270 @@
+<div class="row q-col-gutter-md justify-center items-stretch window-height">
+  <div class="col-12 col-md-6 q-gutter-y-md column justify-between full-height">
+    <q-card class="full-height column no-wrap pad-card">
+      <q-card-section class="q-pa-none col">
+        <div class="pad-wrapper">
+          <textarea
+            :value="padText"
+            class="pad-textarea"
+            placeholder="Type here..."
+            :maxlength="MAX_CHARS"
+            :readonly="toggleLock || !ready"
+            @input="onLocalInput"
+          ></textarea>
+
+          <div class="pad-meta">
+            <span
+              class="save-status no-pointer"
+              :class="saveStatus"
+              v-text="saveStatus"
+            ></span>
+            <span
+              class="char-counter no-pointer"
+              v-text="`${MAX_CHARS - padText.length} left`"
+            ></span>
+            <q-btn
+              round
+              flat
+              dense
+              color="primary"
+              :icon="toggleLock ? 'lock' : 'lock_open'"
+              @click="toggleLock = !toggleLock"
+            >
+              <q-tooltip>
+                <span
+                  v-text="toggleLock ? 'Unlock editing' : 'Lock pad'"
+                ></span>
+              </q-tooltip>
+            </q-btn>
+
+            <q-btn
+              round
+              flat
+              dense
+              color="primary"
+              :icon="isSpeaking && !isPaused ? 'pause' : 'play_arrow'"
+              @click="toggleSpeech"
+              :disable="!speechSupported || !padText.length"
+            >
+              <q-tooltip>
+                <span v-if="!speechSupported">
+                  Speech not supported in this browser
+                </span>
+                <span
+                  v-else
+                  v-text="isSpeaking && !isPaused ? 'Pause reading' : 'Read pad aloud'"
+                ></span>
+              </q-tooltip>
+            </q-btn>
+
+            <q-btn
+              round
+              dense
+              @click="urlShow = true"
+              flat
+              color="primary"
+              icon="qr_code_2"
+            >
+              <q-tooltip>Show URL of the QR code</q-tooltip>
+            </q-btn>
+            <q-btn
+              flat
+              dense
+              no-caps
+              color="primary"
+              icon="subject"
+              label="Teleprompter"
+              :disable="!teleprompterConnected || !padText.trim()"
+              @click="sendTeleprompter('open')"
+            ></q-btn>
+          </div>
+        </div>
+      </q-card-section>
+    </q-card>
+  </div>
+</div>
+
+<q-dialog v-model="urlShow" position="top">
+  <q-card class="bg-white q-pa-lg"
+    ><qrcode-vue :value="currentUrl" :size="256" level="M"
+  /></q-card>
+</q-dialog>
+<q-dialog
+  :model-value="teleprompter.active"
+  maximized
+  persistent
+  @show="startTeleprompterView"
+  @hide="stopTeleprompterView"
+>
+  <q-card
+    class="teleprompter-screen"
+    :class="{
+      'teleprompter-screen--mobile': teleprompterMobile,
+      'teleprompter-screen--controls-hidden': teleprompterMobile && !teleprompterControlsVisible
+    }"
+    @pointerdown.capture="revealTeleprompterControls"
+    @keydown.capture="revealTeleprompterControls"
+  >
+    <div class="teleprompter-heading">
+      <span>Teleprompter</span>
+      <span class="teleprompter-status" role="status">
+        <template v-if="!teleprompterConnected">Reconnecting…</template>
+        <template v-else-if="teleprompterEnded">End of script</template>
+        <template v-else>
+          <span v-text="teleprompter.running ? 'Playing' : 'Paused'"></span>
+          · Controls shared across devices
+        </template>
+      </span>
+      <span v-if="teleprompterMobile" class="teleprompter-status">
+        Tap the script to show controls
+      </span>
+    </div>
+    <div
+      ref="teleprompterViewport"
+      class="teleprompter-viewport"
+      :class="`teleprompter-viewport--${teleprompterMirror}`"
+      tabindex="0"
+      role="region"
+      aria-label="Teleprompter script"
+    >
+      <div ref="teleprompterScript" class="teleprompter-script">
+        <span
+          v-for="(word, index) in teleprompterWords"
+          :key="index"
+          v-text="word"
+        ></span>
+      </div>
+    </div>
+    <div
+      ref="teleprompterControls"
+      class="teleprompter-controls"
+      :class="{'teleprompter-controls--compact': teleprompterCompactControls}"
+    >
+      <q-btn
+        outline
+        no-caps
+        icon="remove"
+        label="Slower"
+        aria-label="Slower"
+        title="Slower"
+        :disable="!teleprompterConnected || teleprompter.speed <= 40"
+        @click="sendTeleprompter('slower')"
+      ></q-btn>
+      <span
+        class="teleprompter-speed"
+        v-text="`${teleprompter.speed} wpm`"
+      ></span>
+      <q-btn
+        outline
+        no-caps
+        icon="add"
+        label="Faster"
+        aria-label="Faster"
+        title="Faster"
+        :disable="!teleprompterConnected || teleprompter.speed >= 300"
+        @click="sendTeleprompter('faster')"
+      ></q-btn>
+      <q-btn
+        unelevated
+        no-caps
+        color="white"
+        text-color="black"
+        :icon="teleprompterPlaying ? 'pause' : 'play_arrow'"
+        :label="teleprompterEnded ? 'Replay' : teleprompterPlaying ? 'Pause' : 'Play'"
+        :aria-label="teleprompterEnded ? 'Replay' : teleprompterPlaying ? 'Pause' : 'Play'"
+        :title="teleprompterEnded ? 'Replay' : teleprompterPlaying ? 'Pause' : 'Play'"
+        :disable="!teleprompterConnected || !teleprompterWords.length"
+        @click="toggleTeleprompter"
+      ></q-btn>
+      <q-btn
+        flat
+        no-caps
+        icon="replay"
+        label="Restart"
+        aria-label="Restart"
+        :disable="!teleprompterConnected || !teleprompterWords.length"
+        @click="sendTeleprompter('restart')"
+      >
+        <q-tooltip
+          >Restart playback from the beginning on all screens</q-tooltip
+        >
+      </q-btn>
+      <q-btn-dropdown
+        v-model="teleprompterMirrorMenuOpen"
+        :outline="teleprompterMirror === 'off'"
+        :unelevated="teleprompterMirror !== 'off'"
+        no-caps
+        color="white"
+        :text-color="teleprompterMirror !== 'off' ? 'black' : 'white'"
+        icon="flip"
+        :label="`Mirror: ${teleprompterMirror}`"
+        :toggle-aria-label="`Mirror: ${teleprompterMirror}`"
+        :title="`Mirror: ${teleprompterMirror}`"
+      >
+        <q-list
+          class="bg-black text-white"
+          role="menu"
+          aria-label="Mirror this screen"
+        >
+          <q-item-label header class="text-grey-4"
+            >This screen only</q-item-label
+          >
+          <q-item
+            v-for="mode in [
+              {value: 'off', label: 'Off', description: 'Read the screen directly'},
+              {value: 'horizontal', label: 'Horizontal', description: 'Flip left and right'},
+              {value: 'vertical', label: 'Vertical', description: 'Flip top and bottom'}
+            ]"
+            :key="mode.value"
+            clickable
+            v-close-popup
+            role="menuitemradio"
+            :aria-checked="teleprompterMirror === mode.value"
+            @click="teleprompterMirror = mode.value"
+          >
+            <q-item-section>
+              <q-item-label v-text="mode.label"></q-item-label>
+              <q-item-label
+                caption
+                class="text-grey-4"
+                v-text="mode.description"
+              ></q-item-label>
+            </q-item-section>
+            <q-item-section side>
+              <q-icon
+                v-if="teleprompterMirror === mode.value"
+                name="check"
+                color="white"
+              ></q-icon>
+            </q-item-section>
+          </q-item>
+        </q-list>
+      </q-btn-dropdown>
+      <span>
+        <q-btn
+          flat
+          no-caps
+          :icon="$q.fullscreen.isActive ? 'fullscreen_exit' : 'fullscreen'"
+          :label="$q.fullscreen.isActive ? 'Exit fullscreen' : 'Fullscreen'"
+          :aria-label="$q.fullscreen.isActive ? 'Exit fullscreen' : 'Fullscreen'"
+          :title="$q.fullscreen.isActive ? 'Exit fullscreen' : 'Fullscreen'"
+          :disable="!teleprompterFullscreenAvailable"
+          @click="toggleTeleprompterFullscreen"
+        ></q-btn>
+        <q-tooltip v-if="!teleprompterFullscreenAvailable">
+          Fullscreen is not supported in this browser
+        </q-tooltip>
+      </span>
+      <q-btn
+        flat
+        no-caps
+        icon="close"
+        label="Cancel"
+        aria-label="Cancel"
+        @click="cancelTeleprompter"
+      >
+        <q-tooltip>End the teleprompter on all connected screens</q-tooltip>
+      </q-btn>
+    </div>
+  </q-card>
+</q-dialog>
