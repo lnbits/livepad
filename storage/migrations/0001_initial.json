@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "operations": [
+    {
+      "op": "create_table",
+      "table": "pads",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "created_at",
+          "type": "integer"
+        },
+        {
+          "name": "updated_at",
+          "type": "integer"
+        }
+      ]
+    },
+    {
+      "op": "create_table",
+      "table": "rooms",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "state",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "op": "create_table",
+      "table": "snapshots",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "revision",
+          "type": "integer"
+        },
+        {
+          "name": "update_blob",
+          "type": "string"
+        }
+      ]
+    }
+  ]
+}

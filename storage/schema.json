@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "tables": {
+    "pads": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "created_at",
+          "type": "integer"
+        },
+        {
+          "name": "updated_at",
+          "type": "integer"
+        }
+      ]
+    },
+    "rooms": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "state",
+          "type": "string"
+        }
+      ]
+    },
+    "snapshots": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "revision",
+          "type": "integer"
+        },
+        {
+          "name": "update_blob",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

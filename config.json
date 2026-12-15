@@ -1,0 +1,196 @@
+{
+  "id": "livepad",
+  "name": "LivePad",
+  "short_description": "Share a collaborative text pad and synchronized teleprompter.",
+  "tile": "/ext-assets/livepad/assets/icon.png",
+  "version": "0.1.0",
+  "min_lnbits_version": "1.7.1",
+  "extension_type": "wasm",
+  "contributors": [
+    {
+      "name": "Ben Arc",
+      "uri": "https://github.com/arcbtc",
+      "role": "Lead dev"
+    }
+  ],
+  "license": "DBAD-1.1",
+  "wasm": {
+    "module": "wasm/livepad.wasm",
+    "wit": "wasm/livepad.wit",
+    "world": "livepad",
+    "exports": [
+      {
+        "name": "pads",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "create-pad",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "get-pad",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "rename-pad",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "delete-pad",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "snapshot",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "update-snapshot",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "command",
+        "visibility": "public",
+        "sync": true
+      }
+    ]
+  },
+  "ui_routes": [
+    {
+      "path": "/livepad",
+      "auth": "user",
+      "entrypoint": "ui/index.html"
+    },
+    {
+      "path": "/livepad/{pads_id}",
+      "auth": "public",
+      "entrypoint": "ui/index.html",
+      "path_params": {
+        "pads_id": "pads_id"
+      },
+      "hide_header": true
+    }
+  ],
+  "api_routes": [
+    {
+      "method": "GET",
+      "path": "/pads/paginated",
+      "export": "pads",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "POST",
+      "path": "/pads",
+      "export": "create-pad",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "GET",
+      "path": "/pads/{pads_id}",
+      "export": "get-pad",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "pads_id": "pads_id"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/pads/{pads_id}",
+      "export": "rename-pad",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "pads_id": "pads_id"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/pads/{pads_id}",
+      "export": "delete-pad",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "pads_id": "pads_id"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/snapshot/{pads_id}",
+      "export": "snapshot",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "pads_id": "pads_id"
+      },
+      "ownerContext": {
+        "table": "pads",
+        "idParam": "pads_id"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/snapshot/{pads_id}",
+      "export": "update-snapshot",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "pads_id": "pads_id"
+      },
+      "ownerContext": {
+        "table": "pads",
+        "idParam": "pads_id"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/room/{pads_id}",
+      "export": "command",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "pads_id": "pads_id"
+      },
+      "ownerContext": {
+        "table": "pads",
+        "idParam": "pads_id"
+      }
+    }
+  ],
+  "permissions": [
+    {
+      "id": "ext.storage.read",
+      "description": "Read owned pads or resolve the pad named by the shared link."
+    },
+    {
+      "id": "ext.storage.write",
+      "description": "Save text, snapshot history and room membership."
+    },
+    {
+      "id": "ext.storage.transaction",
+      "description": "Atomically admit peers and commit document revisions."
+    },
+    {
+      "id": "websocket.publish",
+      "description": "Signal new revisions and shared playback commands using an opaque channel.",
+      "policies": [
+        {
+          "max_messages_per_second": 60
+        }
+      ]
+    },
+    {
+      "id": "websocket.subscribe",
+      "description": "Receive revision hints through the LNbits parent bridge."
+    }
+  ],
+  "warning": "Requires LNbits dev e3a66e8035a8708cae1614312dadfe57cd26d21e. Released 1.7.1 lacks atomic storage transactions. Anyone with a pad link can read and edit it."
+}
