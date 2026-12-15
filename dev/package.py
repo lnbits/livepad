@@ -1,12 +1,13 @@
 """Reproducibly package the runtime and verify it using the registry validator."""
 
-from hashlib import sha256
 import json
 import os
-from pathlib import Path
 import sys
 import tomllib
-from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+from hashlib import sha256
+from importlib import import_module
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 config = json.loads(Path("config.json").read_text())
 package = tomllib.loads(Path("Cargo.toml").read_text())["package"]
@@ -61,11 +62,11 @@ with ZipFile(path, "w") as archive:
         info.external_attr = 0o100644 << 16
         archive.writestr(info, f.read_bytes(), compress_type=ZIP_DEFLATED)
 sys.path.insert(0, os.environ["LNBITS_REGISTRY_PATH"])
-from update_version import validate_wasm_archive_layout, validate_wasm_config
+registry = import_module("update_version")
 
 with ZipFile(path) as archive:
-    root, manifest = validate_wasm_archive_layout(archive)
-    validate_wasm_config(
+    root, manifest = registry.validate_wasm_archive_layout(archive)
+    registry.validate_wasm_config(
         name, tag, version, archive, root, json.loads(archive.read(manifest))
     )
     if archive.testzip() or any(

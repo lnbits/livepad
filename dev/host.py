@@ -1,5 +1,7 @@
 """Exercise the actual LNbits extension manager in a disposable FakeWallet server."""
 
+# Test expectations intentionally use assertions.
+# ruff: noqa: S101
 import asyncio
 import hashlib
 import json
@@ -55,13 +57,18 @@ def local_artifacts():
     archives = {archive_url: ZIP}
     if ORIGINAL:
         import subprocess
+        from shutil import which
 
         upstream = Path(ORIGINAL)
         rev = "c3d07f4b1bcec28f0e263f88fce5628e2dfabe51"
         original_zip = Path(os.environ["LNBITS_DATA_FOLDER"]) / "chaospad.zip"
-        subprocess.run(
+        git = which("git")
+        if not git:
+            raise RuntimeError("The original comparison requires git")
+        # No shell expansion, only a pinned commit in the local test checkout.
+        subprocess.run(  # noqa: S603
             [
-                "git",
+                git,
                 "-C",
                 str(upstream),
                 "archive",
@@ -102,6 +109,7 @@ def local_artifacts():
 async def verify_binary_contract():
     """Probe the host's two listeners with an in-memory Starlette binary frame."""
     from starlette.websockets import WebSocket
+
     from lnbits.core.wasm_ext.api.inbound_websockets import (
         InboundConnection,
         InboundWebsockets,
@@ -196,12 +204,12 @@ async def run_tests(base):
             (
                 await api.post(
                     manager,
-                    json=dict(
-                        ext_id="chaospad",
-                        source_repo=ORIGINAL_MANIFEST,
-                        version=original["version"],
-                        archive=original["archive"],
-                    ),
+                    json={
+                        "ext_id": "chaospad",
+                        "source_repo": ORIGINAL_MANIFEST,
+                        "version": original["version"],
+                        "archive": original["archive"],
+                    },
                 )
             ).raise_for_status()
             (await api.put(manager + "/chaospad/enable")).raise_for_status()
