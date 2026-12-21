@@ -4,4 +4,4 @@ This Rust WASM migration of [ChaosPad](https://github.com/lnbits/chaospad) suppo
 
 Requires [LNbits development commit e3a66e8035a8708cae1614312dadfe57cd26d21e](https://github.com/lnbits/lnbits/tree/e3a66e8035a8708cae1614312dadfe57cd26d21e). Released v1.7.1 lacks required transactions.
 
-Publication is blocked pending unmodified binary-client compatibility. See PROTOCOL.md.
+Use the bundled browser client. Legacy binary clients are unsupported. See PROTOCOL.md.
